@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+title: NAO Ball Pickup
+message: If you refer to this project, please cite it using the metadata below.
+type: software
+abstract: >-
+  A perception-action pipeline for the SoftBank NAO humanoid robot that detects
+  a coloured ball with HSV colour segmentation, tracks it with proportional head
+  control, and executes a 23-joint keyframe pickup motion authored in
+  Choregraphe. Vision runs on VGA frames from the robot's bottom camera via the
+  NAOqi SDK, with an event-driven architecture decoupling acquisition,
+  detection, and actuation. Developed by a student team of two at TH
+  Köln.
+authors:
+  - given-names: Mert
+    family-names: Torun
+    email: info@mtorun0x7cd.com
+    affiliation: Technische Hochschule Köln
+    orcid: https://orcid.org/0009-0003-7932-9043
+  - name: "Student team of the course Special Aspects of Mobile Autonomous Systems, TH Köln, winter semester 2021/22"
+# No license key: this repository gives no licence for the work of the student team,
+# and the MIT License covers only the files written in 2026; NOTICE maps each path
+# to its terms.
+repository-code: https://github.com/mtorun0x7cd/nao-ball-pickup
+url: https://github.com/mtorun0x7cd/nao-ball-pickup
+keywords:
+  - nao-robot
+  - humanoid-robotics
+  - computer-vision
+  - opencv
+  - naoqi
+  - keyframe-animation
+  - robotics
+  - python
+  - student-project

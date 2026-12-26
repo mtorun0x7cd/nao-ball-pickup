@@ -1,0 +1,112 @@
+NOTICE
+
+NAO Ball Pickup: archived team project of the course Special Aspects of
+Mobile Autonomous Systems, TH Köln (Technische Hochschule Köln), winter
+semester 2021/22.
+
+This file states the terms of each part of the repository, the code of third
+parties the sources rely on or take lines from, and the edits made to the
+files taken over.
+
+
+1. Terms by path
+
+  src/EventHook.py              CC BY-SA 3.0, from an answer on Stack Overflow;
+                                see part 2.
+
+  src/tools/checkHSV.py         The lines taken from imutils keep the MIT
+                                License of imutils; see part 2. The rest as
+                                the next group.
+
+  The other files of src/       No licence. Made by the student team of two of
+  docs/Project_JointPositions   the course in 2021-2022, of whom Mert Torun was
+  - Project_JointPositions.pdf  one. src/recognition.py follows a public
+                                tutorial in part; see part 2.
+
+The copyright in the files of the team lies with those who wrote them. This
+repository gives no licence for them, so the SPDX License List has no
+identifier for them; what the law itself permits stays permitted.
+
+  README.md, SECURITY.md,       MIT License, LICENSES/MIT.txt. Written in 2026
+  CONTRIBUTING.md, NOTICE,      for this repository; not part of the project
+  CITATION.cff,                 of 2021/22. Copyright 2026 Mert Torun. The
+  requirements.txt,             licence covers these files and no others.
+  .editorconfig,
+  .gitattributes, .gitignore,
+  .gitleaks.toml,
+  .markdownlint.jsonc,
+  .github/, .githooks/,
+  docs/render.sh,
+  docs/social_*
+
+Earlier states. The first public states of this repository, from July 2026 on,
+and its release v1.0.0 carried a file LICENSE with the MIT License in the name
+of Mert Torun alone. It gave no right to the work of others, which only those
+who wrote it can license. It stays valid for what he wrote alone.
+
+Names. The other member of the team is not named in the present state of this
+repository, because that is not for this archive to decide. A member who wants
+to be named, objects to the publication or wants a part removed can write to
+info@mtorun0x7cd.com.
+
+
+2. Code of third parties
+
+src/EventHook.py is the class EventHook of an answer that the user spassig gave
+on Stack Overflow on 7 July 2009, https://stackoverflow.com/a/1094423, and that
+extends a class of Michael Foord's "Event Pattern", as the answer says. Only
+blank lines differ. Stack Overflow shows the answer under the licence
+Creative Commons Attribution-ShareAlike 3.0 Unported (SPDX: CC-BY-SA-3.0),
+https://creativecommons.org/licenses/by-sa/3.0/, and the file keeps it.
+
+src/recognition.py takes comments and single steps of its ball detection from
+the tutorial "Ball Tracking with OpenCV" by Adrian Rosebrock, PyImageSearch,
+14 September 2015,
+https://pyimagesearch.com/2015/09/14/ball-tracking-with-opencv/. The rights in
+those lines are with its author, and this repository gives no licence for them.
+
+src/tools/checkHSV.py, the calibration utility, is adapted from the
+"range-detector" script of imutils (https://github.com/PyImageSearch/imutils),
+and src/recognition.py imports imutils at run time. imutils is under the MIT
+License (SPDX: MIT); its notice reads:
+
+The MIT License (MIT)
+
+Copyright (c) 2015-2016 Adrian Rosebrock, http://www.pyimagesearch.com
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+The NAOqi Python SDK, OpenCV, NumPy and Pillow, which the sources import, are
+not part of this repository, and each keeps its own licence.
+
+
+3. Edits to the files taken over
+
+The repository was set up in July 2026 from the files of 2021/22. The edits
+made before it was published were found on 23 December 2026 by comparing every
+file with the project's own copy. Beside the ones listed here, the files are
+byte for byte that copy:
+
+  src/main.py                   The address of the robot is the placeholder
+                                <robot-ip>, with a comment above it. A comment
+                                naming Mert Torun was added as the first line
+                                and removed again after the publication.
+  src/recognition.py,           Four print statements were written as calls,
+  src/robot.py,                 print(...).
+  src/VideoStream.py
