@@ -5,7 +5,7 @@ This repository holds finished coursework: NAO Ball Pickup, a team project of th
 ## Reporting
 
 - **Security matters** follow [`SECURITY.md`](SECURITY.md).
-- **Factual corrections**, such as a broken link or an error in the documentation: the repository takes no issues, so write to the address below, naming the file, the location and the proposed correction.
+- **Factual corrections**, such as a broken link or an error in the documentation: the repository takes no issues, so write to me, naming the file, the location and the proposed correction; the [Contact](https://mtorun0x7cd.com/contact) page of my website says how to reach me.
 
 ## Pull requests
 
@@ -27,4 +27,4 @@ git config core.hooksPath .githooks
 
 ## Contact
 
-Mert Torun, M.Sc.: <info@mtorun0x7cd.com> · <https://mtorun0x7cd.com>
+Mert Torun, M.Sc.: <https://mtorun0x7cd.com/contact>

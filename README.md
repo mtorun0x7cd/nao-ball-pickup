@@ -20,7 +20,7 @@
 
 This project implements a perception-action pipeline for the SoftBank NAO 6 humanoid robot: it detects a coloured ball on the ground, tracks it with head movements, and executes a full-body pickup motion. The system combines computer vision with proportional head control and a choreographed multi-joint animation on a 25-DOF bipedal platform. Its scope is deliberately narrow: the ball is hand-placed within a fixed reachable zone and the robot neither searches for nor walks towards it; the project report (co-authored coursework, not included in this archive) frames the outcome as a working but limited first attempt.
 
-The vision pipeline operates on VGA frames (640×480) streamed from the robot's bottom camera via the NAOqi SDK [3]. Each frame undergoes Gaussian blur, BGR-to-HSV conversion [2], [6], `inRange` thresholding, and morphological filtering (erosion + dilation) to isolate the target ball. Contour extraction followed by minimum-enclosing-circle computation yields the ball's pixel-space position and apparent radius. A proportional feedback term then drives the head yaw and pitch angles to centre the ball in the field of view.
+The vision pipeline operates on VGA frames (640×480) streamed from the robot's bottom camera via the NAOqi SDK [3]. Each frame undergoes Gaussian blur, BGR-to-HSV conversion [2], [6], `inRange` thresholding, and morphological filtering (erosion + dilation) to isolate the target ball. Contour extraction followed by minimum-enclosing-circle computation yields the ball's pixel-space position and apparent radius. A proportional feedback term then drives the head yaw and pitch angles and is meant to centre the ball in the field of view.
 
 Once the ball is centred and the head angles fall within fixed thresholds, an event-driven observer (`EventHook`) triggers a 9-keyframe pickup animation spanning 23 joints. The motion is interpolated via `ALMotion.angleInterpolation()`, after which the robot returns to a standing posture.
 
@@ -36,6 +36,7 @@ Each defect below was found by reading the sources as kept in this repository; t
 - **The camera thread cannot unpack a frame.** `VideoStream.run` unpacks four values from `__getImage__`, which returns three, so the first frame raises `ValueError`.
 - **The frame event passes one argument too many.** `VideoStream.run` fires `ImageEvent` with four arguments, and its handler `Recognition.checkBallInImage` takes three.
 - **The PD controllers are never used.** `Recognition.__init__` builds `controller_x` and `controller_y`, and no code calls them; `followBall` applies its own proportional term.
+- **The head turns away from the ball.** By the maker's convention for the joints, a positive `HeadYaw` turns the head to the left and a positive `HeadPitch` tilts it down [7]. `followBall` raises the yaw for a ball to the right of the centre and lowers the pitch for a ball below it, so both corrections move the ball further from the centre.
 - **The log prints x as y.** `checkBallFound` prints the horizontal position under the label `y`.
 
 ## Context
@@ -48,13 +49,13 @@ Each defect below was found by reading the sources as kept in this repository; t
 | **Semester** | Winter 2021/22 |
 | **Type** | Team of two |
 
-The project was carried out by a student team of two; Mert Torun, who keeps this archive, was one of them. The other member is not named here, because that is not for this archive to decide. A member who wants to be named, objects to the publication or wants a part removed can write to [info@mtorun0x7cd.com](mailto:info@mtorun0x7cd.com).
+The project was carried out by a student team of two; Mert Torun, who keeps this archive, was one of them. The other member is not named here, because that is not for this archive to decide. A member who wants to be named, objects to the publication or wants a part removed can write to Mert Torun; the [Contact](https://mtorun0x7cd.com/contact) page of his website says how.
 
 ## Features
 
 - **Threaded camera streaming**: A dedicated `VideoStream` thread subscribes to the NAOqi `ALVideoDevice` API at VGA resolution and a requested 30 fps, dispatching each frame as an event; both cameras are subscribed, but only the bottom camera's acquisition thread is started, since the reachable floor area lies outside the top camera's field of view
 - **HSV colour-space ball detection**: Gaussian blur → HSV conversion → `inRange` thresholding → erosion/dilation → contour extraction → minimum-enclosing-circle computation, with committed thresholds (`HSV_MIN = (165, 130, 116)`, `HSV_MAX = (255, 255, 255)`) that admit only hue 165–179 on OpenCV's 0–179 scale, the red end of the spectrum, although the source names the target colour as orange
-- **Proportional head tracking**: An inline proportional correction (`Δangle = 0.007 · pixel_error`) drives the head yaw and pitch to centre the ball on pixel coordinate `(320, 240)`, with a ±10 px dead zone per axis to suppress jitter
+- **Proportional head tracking**: An inline proportional correction (`Δangle = 0.007 · pixel_error`) drives the head yaw and pitch and is meant to centre the ball on pixel coordinate `(320, 240)`, with a ±10 px dead zone per axis to suppress jitter
 - **23-joint keyframe animation**: A 9-keyframe pickup sequence across both arms, both legs, and the hip joints, authored in Choregraphe's animation mode and interpolated via `angleInterpolation` for smooth full-body motion
 - **Event-driven architecture**: An `EventHook` observer (with `+=` / `-=` syntax) decouples camera frames from detection (`ImageEvent`) and detection from the pickup trigger (`CanPickup`)
 - **HSV calibration utility**: An interactive trackbar tool (`checkHSV.py`) for tuning colour thresholds on a live webcam or a static image in either RGB or HSV colour space
@@ -105,7 +106,7 @@ graph LR
 
 ### Head Tracking
 
-Head tracking keeps the detected ball centred on `(320, 240)` in the 640×480 VGA frame. When the ball leaves the dead zone, `recognition.py::followBall` applies an inline proportional correction to the head angles:
+Head tracking is meant to keep the detected ball centred on `(320, 240)` in the 640×480 VGA frame; the signs of the correction work against it (see [Known defects](#known-defects)). When the ball leaves the dead zone, `recognition.py::followBall` applies an inline proportional correction to the head angles:
 
 - **Target**: ball centred on `(320, 240)`
 - **Dead zone**: ±10 px on each axis, which suppresses jitter when the ball is approximately centred
@@ -115,6 +116,8 @@ Head tracking keeps the detected ball centred on `(320, 240)` in the 640×480 VG
 A generic proportional-derivative controller [1] is provided separately in `Controller.py`:
 
 $$u = K_p\,e + K_d\,(e_{t-1} - e_t)$$
+
+Its derivative term is the reverse of the usual form, $K_d\,(e_t - e_{t-1})$, and would amplify a change of the error instead of damping it.
 
 `Recognition.__init__` constructs two `PD` instances (`P = 0.005`, `D = 0`, output clamp `0.15`), and the project report describes the angle correction as PD control. In the committed source, however, those instances are not invoked by `followBall`, so the executed controller is the proportional term above (gain `0.007`); with `D = 0` the class would in any case reduce to proportional control.
 
@@ -209,7 +212,7 @@ The file pins versions with published vulnerabilities, critical ones among them;
 ### Run
 
 ```bash
-export PYTHONPATH=/path/to/pynaoqi-python2.7-<version>-linux64:$PYTHONPATH
+export PYTHONPATH=/path/to/pynaoqi-python2.7-<version>-linux64/lib/python2.7/site-packages:$PYTHONPATH
 python src/main.py
 ```
 
@@ -237,6 +240,8 @@ The project report, presentation and proposal are co-authored coursework and are
 
 [6] R. Szeliski, *Computer Vision: Algorithms and Applications*, Springer, 2010. Chapter 2.3: Color Spaces (HSV).
 
+[7] SoftBank Robotics, "Joints (NAO V6)," [http://doc.aldebaran.com/2-8/family/nao_technical/joints_naov6.html](http://doc.aldebaran.com/2-8/family/nao_technical/joints_naov6.html)
+
 ## Citation
 
 Citation metadata is provided in [`CITATION.cff`](CITATION.cff); GitHub renders a *Cite this repository* action from it.
@@ -251,12 +256,6 @@ The sources under `src/` and the joint-position table under `docs/` are the work
 
 ## Contact
 
-**Mert Torun, M.Sc.**: Verification of Safety-Critical Systems · Information Security  
-mtorun0x7cd
+**Mert Torun, M.Sc.**: Verification of Safety-Critical Systems · Information Security
 
-- **Website**: [mtorun0x7cd.com](https://mtorun0x7cd.com)
-- **Email**: [info@mtorun0x7cd.com](mailto:info@mtorun0x7cd.com)
-- **ORCID**: [orcid.org/0009-0003-7932-9043](https://orcid.org/0009-0003-7932-9043)
-- **LinkedIn**: [linkedin.com/in/mtorun0x7cd](https://www.linkedin.com/in/mtorun0x7cd)
-- **GitHub**: [github.com/mtorun0x7cd](https://github.com/mtorun0x7cd)
-- **Instagram**: [instagram.com/iammtorun0x7cd](https://www.instagram.com/iammtorun0x7cd)
+The [Contact](https://mtorun0x7cd.com/contact) page of my website says how to reach me.

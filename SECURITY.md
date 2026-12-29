@@ -13,7 +13,7 @@ This repository is an archived academic project (TH Köln, Special Aspects of Mo
 
 Write to [info@mtorun0x7cd.com](mailto:info@mtorun0x7cd.com), naming the file, the problem and how to see it. The repository is archived and read-only, so a report goes by e-mail.
 
-## What is not a vulnerability
+## Known limitations
 
 The source carries the posture of student research code targeting Python 2.7 and a legacy NAOqi Python SDK. These weaknesses are known and recorded here for transparency, not as a maintenance backlog:
 
@@ -27,4 +27,4 @@ The code contains a placeholder robot IP (`<robot-ip>`) rather than any committe
 
 ## What to expect
 
-Reports are read. Given the archived status of the project, a reply or a fix is not guaranteed.
+I will confirm receipt as soon as I have read your report. A fix is not guaranteed, because the project is archived.
